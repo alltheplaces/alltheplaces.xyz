@@ -2,6 +2,9 @@
   "name": "alltheplaces-website",
   "version": "1.0.0",
   "private": true,
+   "engines": {
+	   "node": ">=24.0.0"
+    },
   "scripts": {
     "build:map": "esbuild src/map.js --bundle --minify --outfile=assets/js/map.min.js",
     "build:map:css": "esbuild css/map.css --bundle --minify --outfile=assets/css/map.min.css",
