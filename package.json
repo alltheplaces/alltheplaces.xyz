@@ -2,6 +2,9 @@
   "name": "alltheplaces-website",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "build:map": "esbuild src/map.js --bundle --minify --outfile=assets/js/map.min.js",
     "build:map:css": "esbuild css/map.css --bundle --minify --outfile=assets/css/map.min.css",
@@ -18,15 +21,15 @@
     "serve": "npm run build && npm run copy && npx serve _site"
   },
   "dependencies": {
-    "@maplibre/maplibre-gl-geocoder": "^1.9.1",
-    "bootstrap": "^5.3.8",
-    "datatables.net-dt": "^2.3.5",
-    "datatables.net-fixedcolumns": "^5.0.5",
-    "jquery": "^3.7.1",
+    "@maplibre/maplibre-gl-geocoder": "^1.10.0",
+    "bootstrap": "^5.3.9",
+    "datatables.net-dt": "^3.1.8",
+    "datatables.net-fixedcolumns": "^6.1.2",
+    "jquery": "^4.1.0",
     "maplibre-gl": "^6.8.0",
-    "pmtiles": "^4.3.0"
+    "pmtiles": "^4.5.0"
   },
   "devDependencies": {
-    "esbuild": "^0.27.1"
+    "esbuild": "^0.28.2"
   }
 }
