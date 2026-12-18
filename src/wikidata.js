@@ -73,7 +73,7 @@ function isInt(value) {
     const URL_QUERY_PARAMS = getUrlQueryParams();
     const historyList = await fetchHistoryList()
 
-    let dataTable = $("#spider-table").DataTable({
+    let dataTable = new DataTable("#spider-table", {
         lengthMenu: [10, 15, 20, 25, 50, 75, 100],
         pageLength: parseInt(URL_QUERY_PARAMS['page_length']) || 10,
         layout: {

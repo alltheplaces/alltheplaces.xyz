@@ -161,7 +161,7 @@ async function fetchStatsForHistoryListEntry(entry) {
         '</tr>';
     $('#spider-table tfoot').html(footerHtml);
 
-    let dataTable = $("#spider-table").DataTable({
+    let dataTable = new DataTable("#spider-table", {
         data,
         lengthMenu: [
             [10, 15, 20, 25, 50, 75, 100, -1],
