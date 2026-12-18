@@ -19,7 +19,7 @@ function formatBytes(bytes, decimals = 2) {
     const data = await fetchHistoryList();
 
 // Render with datatable
-    let dataTable = $("#spider-table").DataTable({
+    let dataTable = new DataTable("#spider-table", {
         data,
         lengthMenu: [
             [10, 15, 20, 25, 50, 75, 100, -1],
