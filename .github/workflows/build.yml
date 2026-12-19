@@ -54,6 +54,7 @@ jobs:
           cp assets/js/spiders.min.js _site/assets/js/spiders.min.js
           cp assets/js/wikidata.min.js _site/assets/js/wikidata.min.js
           cp assets/js/map.min.js _site/assets/js/map.min.js
+          cp assets/js/maplibre-gl-worker.min.js _site/assets/js/maplibre-gl-worker.min.js
           cp assets/js/preview.min.js _site/assets/js/preview.min.js
 
           # HTML

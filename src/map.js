@@ -3,6 +3,8 @@ import MaplibreGeocoder from '@maplibre/maplibre-gl-geocoder';
 import * as pmtiles from 'pmtiles';
 import style_json from './style.json';
 
+maplibregl.setWorkerUrl("/assets/js/maplibre-gl-worker.min.js");
+
 (async function () {
     const protocol = new pmtiles.Protocol({metadata: true});
     maplibregl.addProtocol("pmtiles", protocol.tile);

@@ -4,6 +4,7 @@
 body {
     margin: 0;
     padding: 0;
+    font-family: "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 #header {
@@ -12,27 +13,37 @@ body {
     left: 0;
     right: 0;
     z-index: 1000;
-    background: rgba(255, 255, 255, 0.95);
-    padding: 10px 16px;
+    background: #fff;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 16px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     display: flex;
     align-items: center;
     gap: 12px;
+    justify-content: flex-start;
+    margin-bottom: 0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 #header a {
-    color: #333;
+    color: #267CB9;
     text-decoration: none;
     font-size: 18px;
 }
 
 #header a:hover {
+    color: #069;
     text-decoration: underline;
 }
 
 #header span {
-    color: #666;
+    color: #727272;
     font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #map {

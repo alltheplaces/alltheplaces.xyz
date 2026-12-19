@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build:map": "esbuild src/map.js --bundle --minify --outfile=assets/js/map.min.js",
+    "build:map:worker": "esbuild node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs --bundle --minify --format=esm --outfile=assets/js/maplibre-gl-worker.min.js",
     "build:map:css": "esbuild css/map.css --bundle --minify --outfile=assets/css/map.min.css",
     "build:builds:css": "esbuild css/builds.css --bundle --minify --outfile=assets/css/builds.min.css",
     "build:builds": "esbuild src/builds.js --bundle --minify --outfile=assets/js/builds.min.js",
@@ -16,7 +17,7 @@
     "build:wikidata:css": "esbuild css/wikidata.css --bundle --minify --outfile=assets/css/wikidata.min.css",
     "build:preview": "esbuild src/preview.js --bundle --minify --outfile=assets/js/preview.min.js",
     "build:preview:css": "esbuild css/preview.css --bundle --minify --outfile=assets/css/preview.min.css",
-    "build": "npm run build:map && npm run build:map:css && npm run build:builds:css && npm run build:builds && npm run build:spiders:css && npm run build:spiders && npm run build:wikidata:css && npm run build:wikidata && npm run build:preview:css && npm run build:preview",
+    "build": "npm run build:map && npm run build:map:worker && npm run build:map:css && npm run build:builds:css && npm run build:builds && npm run build:spiders:css && npm run build:spiders && npm run build:wikidata:css && npm run build:wikidata && npm run build:preview:css && npm run build:preview",
     "copy": "mkdir -p _site/assets/css _site/assets/js _site/assets/images _site/assets/fonts && cp css/style.css _site/assets/css/style.css && cp assets/css/*.min.css _site/assets/css/ && cp assets/js/*.min.js _site/assets/js/ && cp *.html _site/ && cp -R images/* _site/assets/images/ && cp -R fonts/* _site/assets/fonts/",
     "serve": "npm run build && npm run copy && npx serve _site"
   },

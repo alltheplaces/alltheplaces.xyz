@@ -1,5 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 
+maplibregl.setWorkerUrl("/assets/js/maplibre-gl-worker.min.js");
+
 document.addEventListener('DOMContentLoaded', function () {
     // Get the URL parameters
     const urlParams = new URLSearchParams(window.location.search);
