@@ -66,24 +66,7 @@ async function init() {
                 zoom: 1 + map.getZoom(),
             });
         } else {
-            const popupContents = document.createElement("div");
-            for (let i = 0; i < e.features.length; i++) {
-                const feature = e.features[i];
-                popupContents.append(renderFeature(feature));
-                if (i + 1 < e.features.length) {
-                    popupContents.append(document.createElement("hr"));
-                }
-            }
-
-            var popup = new maplibregl.Popup({
-                className: "places-popup",
-                maxWidth: "400px",
-            })
-                .setLngLat(e.lngLat)
-                .setDOMContent(popupContents)
-                .addTo(map);
-
-            popup.once("close", () => map.getCanvas().focus());
+            openPopup(e.features, e.lngLat);
 
             const first = e.features[0];
             map.easeTo({
@@ -91,6 +74,85 @@ async function init() {
             });
         }
     });
+
+    // Shareable links: the map position lives in the URL hash (maplibre's `hash` option) and
+    // the open feature is identified by the `spider` and `ref` query parameters.
+    let currentPopup = null;
+
+    function setSharedFeature(feature) {
+        const url = new URL(window.location.href);
+        const props = feature ? feature.properties : {};
+        for (const [param, key] of [["spider", "@spider"], ["ref", "ref"]]) {
+            if (props[key]) {
+                url.searchParams.set(param, props[key]);
+            } else {
+                url.searchParams.delete(param);
+            }
+        }
+        window.history.replaceState(window.history.state, "", url);
+    }
+
+    function openPopup(features, lngLat) {
+        const popupContents = document.createElement("div");
+        for (let i = 0; i < features.length; i++) {
+            popupContents.append(renderFeature(features[i]));
+            if (i + 1 < features.length) {
+                popupContents.append(document.createElement("hr"));
+            }
+        }
+
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "copy-link";
+        copy.textContent = "Copy link";
+        copy.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                copy.textContent = "Copied!";
+            } catch (err) {
+                copy.textContent = "Copy failed";
+            }
+            setTimeout(() => (copy.textContent = "Copy link"), 2000);
+        });
+        popupContents.append(copy);
+
+        if (currentPopup) {
+            currentPopup.remove();
+        }
+        const popup = new maplibregl.Popup({
+            className: "places-popup",
+            maxWidth: "400px",
+        })
+            .setLngLat(lngLat)
+            .setDOMContent(popupContents)
+            .addTo(map);
+        currentPopup = popup;
+        setSharedFeature(features[0]);
+
+        popup.once("close", () => {
+            map.getCanvas().focus();
+            if (currentPopup === popup) {
+                currentPopup = null;
+                setSharedFeature(null);
+            }
+        });
+    }
+
+    // Reopen the popup for a shared link once the map has drawn the feature
+    const sharedParams = new URLSearchParams(window.location.search);
+    if (sharedParams.has("spider") || sharedParams.has("ref")) {
+        map.once("idle", () => {
+            const match = map.queryRenderedFeatures({layers: ["output"]}).find(
+                (f) =>
+                    !f.properties.clustered &&
+                    (!sharedParams.has("spider") || f.properties["@spider"] === sharedParams.get("spider")) &&
+                    (!sharedParams.has("ref") || f.properties.ref === sharedParams.get("ref"))
+            );
+            if (match) {
+                openPopup([match], match.geometry.coordinates);
+            }
+        });
+    }
 
     map.on("mouseenter", "output", function () {
         map.getCanvas().style.cursor = "pointer";

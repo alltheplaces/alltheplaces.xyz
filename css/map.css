@@ -118,3 +118,20 @@ body {
 #loading.error {
     background: #b00020;
 }
+
+.places-popup .copy-link {
+    display: block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border: 1px solid #267CB9;
+    border-radius: 4px;
+    background: #fff;
+    color: #267CB9;
+    font: inherit;
+    cursor: pointer;
+}
+
+.places-popup .copy-link:hover {
+    background: #267CB9;
+    color: #fff;
+}

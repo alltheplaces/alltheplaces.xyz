@@ -49,3 +49,10 @@ body {
        styling instead? */
     display: inline;
 }
+
+#spider-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #fff;
+}

@@ -67,6 +67,7 @@ jobs:
 
           # Other assets
           cp -R images/ _site/assets/images
+          cp images/favicon.ico _site/favicon.ico
           cp -R fonts/ _site/assets/fonts
 
       - name: Upload artifact
