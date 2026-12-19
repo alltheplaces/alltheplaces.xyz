@@ -77,9 +77,19 @@ function formatBytes(bytes, decimals = 2) {
                     return data;
                 }
             },
+            {
+                "title": "Download PMTiles",
+                "data": "pmtiles_url",
+                "render": function (data, type, row, meta) {
+                    if (type === 'display') {
+                        return data ? '<a href="' + data + '">PMTiles</a>' : ""
+                    }
+                    return data;
+                }
+            },
         ],
         columnDefs: [
-            {className: 'dt-center', targets: [1, 4]},
+            {className: 'dt-center', targets: [1, 4, 5]},
             {className: 'dt-right', targets: [2, 3]},
         ],
         "footerCallback": function (row, data, start, end, display) {
