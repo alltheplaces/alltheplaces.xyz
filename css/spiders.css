@@ -56,3 +56,12 @@ body {
     z-index: 1;
     background: #fff;
 }
+
+td.last-error {
+    max-width: 480px;
+    font-family: Monaco, Consolas, "Courier New", monospace;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -103,6 +103,13 @@ async function fetchStatsForHistoryListEntry(entry) {
         })
     })
 
+    // Number of errors each spider logged in the most recent run, used for the "Failing" filter.
+    const latestRunName = statsList[0]?.["name"];
+    const latestErrors = {};
+    Object.entries(buildsBySpider).forEach(([spiderName, runs]) => {
+        latestErrors[spiderName] = runs[latestRunName]?.errors ?? 0;
+    });
+
     // Compute standard deviation and convert to flat tabular format.
     let data = [];
     Object.entries(buildsBySpider).forEach(entry => {
@@ -115,6 +122,8 @@ async function fetchStatsForHistoryListEntry(entry) {
         })
         // Calculate how "stable" we think the runs have been for this spider based on historical POI counts.
         calculateStability(row)
+        // Placeholder for the lazily loaded last error line of the latest run.
+        row.push(null)
         // Finally add the row to the data table
         data.push(row);
     });
@@ -153,11 +162,106 @@ async function fetchStatsForHistoryListEntry(entry) {
         window.location.href = url.toString();
     }
 
+    // Filters. "Flatlined" means no features in any of the most recent FLATLINED_RUNS runs
+    // (or all of them, if fewer are shown). "Failing" means errors were logged in the latest run.
+    const FLATLINED_RUNS = 4;
+    let flatlinedOnly = URL_QUERY_PARAMS['flatlined'] === '1';
+    let failingOnly = URL_QUERY_PARAMS['failing'] === '1';
+    const flatlinedRuns = Math.min(FLATLINED_RUNS, numRuns);
+
+    DataTable.ext.search.push((settings, searchData, dataIndex, rowData) => {
+        if (settings.nTable && settings.nTable.id !== 'spider-table') return true;
+        if (flatlinedOnly) {
+            for (let i = 2; i < 2 + flatlinedRuns; i++) {
+                if (rowData[i]) return false;
+            }
+        }
+        if (failingOnly && !(latestErrors[rowData[0]] > 0)) return false;
+        return true;
+    });
+
+    // The last line of a spider's log is usually the exception that made it fail. Logs are fetched
+    // lazily: only for rows being displayed, or for every failing spider when that filter is on.
+    const lastErrors = {};
+    const LAST_ERROR_COLUMN = numRuns + 2;
+    const logBase = historyList[0]?.["output_url"];
+
+    async function fetchLastError(spiderName) {
+        try {
+            // Note: a Range header would force a CORS preflight, which the data host rejects.
+            const resp = await fetch(new URL("logs/" + spiderName + ".txt", logBase));
+            if (!resp.ok) return "(log unavailable)";
+            const lines = (await resp.text()).split("\n").map(l => l.trim()).filter(l => l);
+            return lines[lines.length - 1] || "(empty log)";
+        } catch (err) {
+            return "(log unavailable)";
+        }
+    }
+
+    // Fetch queue with limited concurrency so loading ~800 logs doesn't flood the browser.
+    const errorQueue = [];
+    let errorsInFlight = 0;
+    let errorsLoaded = 0;
+    let errorsTotal = 0;
+    const MAX_CONCURRENT_LOG_FETCHES = 8;
+
+    function updateErrorProgress() {
+        const el = document.getElementById('error-progress');
+        if (el) {
+            el.textContent = errorsLoaded < errorsTotal ? `Loading error messages ${errorsLoaded}/${errorsTotal}…` : "";
+        }
+    }
+
+    function pumpErrorQueue() {
+        while (errorsInFlight < MAX_CONCURRENT_LOG_FETCHES && errorQueue.length) {
+            const idx = errorQueue.shift();
+            const name = data[idx][0];
+            errorsInFlight++;
+            fetchLastError(name).then(line => {
+                lastErrors[name] = line;
+                data[idx][LAST_ERROR_COLUMN] = line;
+                dataTable.row(idx).invalidate("data");
+                errorsInFlight--;
+                errorsLoaded++;
+                updateErrorProgress();
+                if (errorQueue.length === 0 && errorsInFlight === 0) {
+                    dataTable.draw(false);
+                } else {
+                    pumpErrorQueue();
+                }
+            });
+        }
+    }
+
+    function queueLastErrors(indexes) {
+        indexes.forEach(idx => {
+            const name = data[idx][0];
+            if (latestErrors[name] > 0 && !(name in lastErrors)) {
+                lastErrors[name] = null; // mark as queued
+                errorQueue.push(idx);
+                errorsTotal++;
+            }
+        });
+        updateErrorProgress();
+        pumpErrorQueue();
+    }
+
+    function loadLastErrors() {
+        if (!logBase) return;
+        if (failingOnly) {
+            // Load every failing spider so that searching error text works across the whole table.
+            queueLastErrors(data.map((_, idx) => idx));
+        } else {
+            queueLastErrors(dataTable.rows({page: "current", search: "applied"}).indexes().toArray());
+        }
+    }
+
     // Render with datatable
     // First, create the footer HTML dynamically based on number of runs selected.
     const footerHtml = '<tr>' +
         '<th></th><th></th>' +  // Spider name and Stability columns
         Array.from({length: numRuns}, () => '<th></th>').join('') +
+        '<th></th>' +  // Last error column
         '</tr>';
     $('#spider-table tfoot').html(footerHtml);
 
@@ -204,6 +308,18 @@ async function fetchStatsForHistoryListEntry(entry) {
                     }
                 },
             })),
+            {
+                title: "Last error (latest run)",
+                orderable: false,
+                className: "last-error",
+                render(cellData, type, row) {
+                    if (type !== "display") return cellData || "";
+                    if (!(latestErrors[row[0]] > 0)) return "";
+                    return cellData
+                        ? $("<span>").attr("title", cellData).text(cellData.length > 140 ? cellData.slice(0, 140) + "…" : cellData).prop("outerHTML")
+                        : "…";
+                },
+            },
         ],
         columnDefs: [
             {
@@ -266,6 +382,8 @@ async function fetchStatsForHistoryListEntry(entry) {
         },
     });
 
+    dataTable.on("draw", loadLastErrors);
+
     const linkFormatOptionsHtml = LINK_FORMAT_OPTIONS.map(([val, label], i) => `<option value="${val}">${label}</option>`).join('');
     let selectorHtml = `<label class="selector-label">Links give <select id="format-select" aria-controls="spider-table">${linkFormatOptionsHtml}</select></label>`;
 
@@ -281,6 +399,10 @@ async function fetchStatsForHistoryListEntry(entry) {
         selectorHtml += `<label class="selector-label">Supplier <select id="supplier-select" aria-controls="spider-table">${supplierOptionsHtml}</select></label>`;
     }
 
+    selectorHtml += `<label class="selector-label"><input type="checkbox" id="flatlined-check" aria-controls="spider-table"> Flatlined (no features in latest ${flatlinedRuns} runs)</label>`;
+    selectorHtml += `<label class="selector-label"><input type="checkbox" id="failing-check" aria-controls="spider-table"> Errors in latest run</label>`;
+    selectorHtml += `<span class="selector-label" id="error-progress" role="status"></span>`;
+
     $('div.selector-div').html(selectorHtml);
 
     // Add the initial values to the various controls and attach update handlers
@@ -292,6 +414,25 @@ async function fetchStatsForHistoryListEntry(entry) {
         const supplierSelect = document.getElementById('supplier-select');
         supplierSelect.value = selectedSupplierName || 'null';
         supplierSelect.onchange = onSupplierNameChange;
+    }
+
+    const flatlinedCheck = document.getElementById('flatlined-check');
+    flatlinedCheck.checked = flatlinedOnly;
+    flatlinedCheck.onchange = () => {
+        flatlinedOnly = flatlinedCheck.checked;
+        updateUrlQueryParam('flatlined', flatlinedOnly ? '1' : null);
+        dataTable.draw();
+    };
+    const failingCheck = document.getElementById('failing-check');
+    failingCheck.checked = failingOnly;
+    failingCheck.onchange = () => {
+        failingOnly = failingCheck.checked;
+        updateUrlQueryParam('failing', failingOnly ? '1' : null);
+        dataTable.draw();
+    };
+    // Apply any filters that came from the URL
+    if (flatlinedOnly || failingOnly) {
+        dataTable.draw();
     }
 
     // Attach URL update handlers
