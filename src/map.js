@@ -276,6 +276,8 @@ async function init() {
                         properties: feature.properties,
                         text: feature.properties.display_name,
                         place_type: ['place'],
+                        // Lets the geocoder fit the map to Nominatim's bounding box instead of flying to its center
+                        bbox: feature.bbox,
                         center
                     };
                     features.push(point);
@@ -293,6 +295,8 @@ async function init() {
     map.addControl(
         new MaplibreGeocoder(geocoderApi, {
             maplibregl,
+            // Options for fitting to a result's bounding box (don't zoom in absurdly far on tiny ones)
+            flyTo: {padding: 40, maxZoom: 16},
         }),
         "top-right"
     );
