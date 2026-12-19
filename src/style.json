@@ -86,7 +86,7 @@
           "point_count"
         ],
         "text-font": [
-          "Metropolis Bold"
+          "Noto Sans Medium"
         ],
         "text-size": [
           "interpolate",
@@ -130,7 +130,7 @@
           "@spider"
         ],
         "text-font": [
-          "Metropolis Regular"
+          "Noto Sans Regular"
         ],
         "text-size": 10,
         "text-padding": [

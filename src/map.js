@@ -10,12 +10,15 @@ maplibregl.setWorkerUrl("/assets/js/maplibre-gl-worker.min.js");
     maplibregl.addProtocol("pmtiles", protocol.tile);
 
     const map_style = await fetch("https://api.protomaps.com/styles/v2/dark.json?key=6b3075154236e963").then(r => r.json());
-    const {pmtiles_url} = await fetch("https://data.alltheplaces.xyz/runs/latest.json").then(r => r.json());
+    const {pmtiles_url, run_id} = await fetch("https://data.alltheplaces.xyz/runs/latest.json").then(r => r.json());
 
     map_style.sources.alltheplaces = {
       type: "vector",
       url: `pmtiles://${pmtiles_url}`,
+      attribution: `Places: <a href="/">All The Places</a> ${run_id}`,
     };
+    map_style.sources.protomaps.attribution =
+      'Basemap: <a href="https://openstreetmap.org/copyright">© OpenStreetMap</a> contributors, <a href="https://protomaps.com">Protomaps</a>';
     map_style.layers.push(...style_json.layers);
 
     const map = (window.map = new maplibregl.Map({
@@ -47,8 +50,9 @@ maplibregl.setWorkerUrl("/assets/js/maplibre-gl-worker.min.js");
     map.on("click", "output", (e) => {
         const cluster = e.features.find((x) => x.properties.clustered);
         if (cluster) {
+            // Zoom around the click point so the clicked dot stays under the cursor
             map.easeTo({
-                center: cluster.geometry.coordinates,
+                around: e.lngLat,
                 zoom: 1 + map.getZoom(),
             });
         } else {
