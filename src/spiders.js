@@ -167,7 +167,7 @@ async function fetchStatsForHistoryListEntry(entry) {
             [10, 15, 20, 25, 50, 75, 100, -1],
             [10, 15, 20, 25, 50, 75, 100, "All"],
         ],
-        pageLength: parseInt(URL_QUERY_PARAMS['page_length']) || 10,
+        pageLength: parseInt(URL_QUERY_PARAMS['page_length']) || 25,
         layout: {
             topStart: [
                 'pageLength',
@@ -295,5 +295,5 @@ async function fetchStatsForHistoryListEntry(entry) {
     }
 
     // Attach URL update handlers
-    attachDataTableUrlHandlers(dataTable, 10);
+    attachDataTableUrlHandlers(dataTable, 25);
 })();
