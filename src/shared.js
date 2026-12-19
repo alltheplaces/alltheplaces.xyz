@@ -48,7 +48,7 @@ export async function fetchHistoryList(select_name = null) {
                 let run_data = history_json_response[j]
                 // It's better that URLs in the JSON are relative as that helps when we
                 // may need to move things around etc, so cope with it.
-                for (const field of ["insights_url", "output_url", "stats_url", "logs_url"]) {
+                for (const field of ["insights_url", "output_url", "pmtiles_url", "stats_url", "logs_url"]) {
                     if (field in run_data) {
                         // Make URL absolute with respect to serving history.json
                         if (!run_data[field].startsWith("http")) {
@@ -57,7 +57,7 @@ export async function fetchHistoryList(select_name = null) {
                     }
                 }
                 // It's good to create expected fields in the JSON, some old runs did not have these!
-                for (const field of ["size_bytes", "spiders", "stats_url", "total_lines"]) {
+                for (const field of ["size_bytes", "spiders", "stats_url", "total_lines", "pmtiles_url"]) {
                     if (! (field in run_data)) {
                         run_data[field] = null
                     }

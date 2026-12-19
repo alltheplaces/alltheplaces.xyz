@@ -6,6 +6,16 @@ import style_json from './style.json';
 maplibregl.setWorkerUrl("/assets/js/maplibre-gl-worker.min.js");
 
 (async function () {
+    const loading = document.getElementById("loading");
+    try {
+        await init();
+    } catch (err) {
+        console.error(err);
+        loading.textContent = "Sorry, the map failed to load.";
+        loading.classList.add("error");
+    }
+
+async function init() {
     const protocol = new pmtiles.Protocol({metadata: true});
     maplibregl.addProtocol("pmtiles", protocol.tile);
 
@@ -224,6 +234,12 @@ maplibregl.setWorkerUrl("/assets/js/maplibre-gl-worker.min.js");
         }),
         "top-right"
     );
+
+    // Hide the loading message once the map has drawn its first complete frame
+    map.once("idle", () => {
+        loading.hidden = true;
+    });
+}
 })();
 
 import './scale.fix.js';

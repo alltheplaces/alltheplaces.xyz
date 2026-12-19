@@ -81,6 +81,17 @@
             <p>Latest results from all spiders, updated weekly.</p>
             <iframe frameborder="no" border="0" width="400" height="100" scrolling="no"
                     src="https://data.alltheplaces.xyz/runs/latest/info_embed.html"></iframe>
+            <p id="pmtiles-link" hidden>Also available as <a id="pmtiles-latest" href="#">PMTiles</a> (<a href="/builds.html">previous builds</a>), for use with <a href="https://protomaps.com/">Protomaps</a> and <a href="https://maplibre.org/">MapLibre</a>.</p>
+            <script>
+                fetch("https://data.alltheplaces.xyz/runs/latest.json")
+                    .then(function (r) { return r.json(); })
+                    .then(function (run) {
+                        if (!run.pmtiles_url) return;
+                        document.getElementById("pmtiles-latest").href = run.pmtiles_url;
+                        document.getElementById("pmtiles-link").hidden = false;
+                    })
+                    .catch(function () {});
+            </script>
         </div>
 
         <div class="section-grid">
